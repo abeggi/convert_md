@@ -45,6 +45,7 @@ src/
     imageSize.ts        dimensioni immagini dagli header (PNG/JPEG/GIF)
     editorOps.ts        azioni della barra di formattazione
 server/serve.mjs        server statico senza dipendenze (per il servizio)
+install.sh              controllo requisiti + installazione completa
 manage.sh               installazione e gestione del servizio systemd
 scripts/                generazione e verifica del DOCX di prova
 samples/completo.md     documento di prova con tutti gli elementi
@@ -90,12 +91,96 @@ Il controllo (`scripts/verify-docx.py`) legge gli XML del DOCX e fallisce se una
 - Content-Security-Policy restrittiva: inserita come meta tag nella build (`vite.config.ts`) e inviata anche come header dal server statico.
 - **Immagini remote:** non vengono scaricate (sarebbe una richiesta di rete). Compaiono come testo segnaposto; per includere un'immagine usa il pulsante "Inserisci immagine" (PNG, JPEG, GIF, WebP incorporati nel documento).
 
-## Installazione come servizio (Linux, systemd)
+## Installazione passo-passo (server Linux)
 
-`manage.sh` pubblica la build in `/opt/md-to-docx` e la serve con `server/serve.mjs`, pensato per stare dietro un reverse proxy.
+### 1. Requisiti
+
+| Requisito | Versione | Note |
+|---|---|---|
+| Linux con systemd | qualsiasi distribuzione recente | provato su Ubuntu 24.04 |
+| Node.js | 20 o successiva | installato a livello di sistema (non con nvm in `/home` o `/root`: il servizio non potrebbe usarlo) |
+| npm | quello incluso con Node | |
+| git, curl, iproute2 (`ss`) | | normalmente già presenti |
+| Accesso root (`sudo`) | | per creare il servizio |
+
+Python 3 con `lxml` serve solo per `npm test` (verifica del DOCX), non per far funzionare l'app.
+
+Installazione dei requisiti su Debian/Ubuntu:
 
 ```bash
-sudo ./manage.sh install     # build, utente di sistema, servizio, avvio
+sudo apt-get update
+sudo apt-get install -y git curl iproute2
+curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -
+sudo apt-get install -y nodejs
+node -v    # deve essere v20 o superiore
+```
+
+Su Fedora/RHEL/Rocky: `curl -fsSL https://rpm.nodesource.com/setup_22.x | sudo bash - && sudo dnf install -y nodejs git`.
+
+### 2. Clonare e installare (un solo comando)
+
+```bash
+git clone https://github.com/abeggi/convert_md.git
+cd convert_md
+sudo ./install.sh
+```
+
+`install.sh` controlla i requisiti (se manca qualcosa si ferma prima di toccare il sistema), installa le dipendenze (`npm ci`), compila l'app, crea il servizio systemd `md-to-docx`, lo avvia e verifica che risponda. Alla fine stampa l'indirizzo su cui ascolta.
+
+- Per controllare soltanto i requisiti: `./install.sh --check`
+- Per partire da una porta diversa da 8787: `sudo PORT=9000 ./install.sh` (se è occupata viene scelta la prima libera successiva)
+- Per ascoltare solo in locale: `sudo HOST=127.0.0.1 ./install.sh`
+- Lo script si può rilanciare senza problemi: ricompila, aggiorna i file e mantiene la porta già scelta.
+
+### 3. Verificare
+
+```bash
+sudo ./manage.sh status                         # stato e porta
+curl http://127.0.0.1:$(./manage.sh port)/healthz   # deve rispondere: ok
+```
+
+### 4. Reverse proxy
+
+Inoltra tutto a `http://127.0.0.1:<porta>` (la porta la mostra `./manage.sh port`). Esempio nginx con HTTPS:
+
+```nginx
+server {
+    listen 443 ssl;
+    server_name convertitore.example.com;
+    # ssl_certificate / ssl_certificate_key ...
+
+    location / {
+        proxy_pass http://127.0.0.1:8787;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}
+```
+
+Servire l'app in HTTPS è consigliato: abilita la finestra "Salva con nome" del sistema operativo.
+
+### 5. Aggiornare, fermare, rimuovere
+
+```bash
+git pull
+sudo ./manage.sh update       # ricompila e riavvia
+sudo ./manage.sh restart      # oppure start / stop
+sudo ./manage.sh uninstall    # rimuove servizio, utente e file in /opt (i sorgenti restano)
+```
+
+### Senza servizio (prova rapida)
+
+```bash
+npm ci && npm run build
+PORT=8787 node server/serve.mjs
+```
+
+## Gestione del servizio (Linux, systemd)
+
+`install.sh` chiama `manage.sh`, che pubblica la build in `/opt/md-to-docx` e la serve con `server/serve.mjs`, pensato per stare dietro un reverse proxy.
+
+```bash
+sudo ./manage.sh install     # build (se manca), utente di sistema, servizio, avvio
 sudo ./manage.sh update      # ricostruisce dai sorgenti e riavvia
 sudo ./manage.sh restart     # start | stop | restart
 sudo ./manage.sh status
