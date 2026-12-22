@@ -1,0 +1,7 @@
+node_modules/
+dist/
+samples/*.docx
+samples/*.pdf
+*.log
+.DS_Store
+Var-Group-Design.md
