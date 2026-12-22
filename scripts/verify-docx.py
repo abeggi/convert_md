@@ -29,7 +29,9 @@ fonts = set()
 for part in ('word/document.xml', 'word/styles.xml', 'word/numbering.xml', 'word/footer1.xml'):
     for m in re.finditer(rb'w:(?:ascii|hAnsi|cs|eastAsia)="([^"]+)"', z.read(part)):
         fonts.add(m.group(1).decode())
-check('font solo Arial', fonts == {'Arial'}, fonts)
+check('font solo Arial (tranne le checkbox)', fonts == {'Arial', 'Segoe UI Symbol'}, fonts)
+sym = [r for r in doc.iterfind('.//w:r', ns) if attr(r, 'w:rPr/w:rFonts', 'ascii') == 'Segoe UI Symbol']
+check('Segoe UI Symbol solo sulle checkbox ☐ ☑', len(sym) == 4 and all(''.join(t.text for t in r.iterfind('w:t', ns)) in ('\u2610', '\u2611') for r in sym), len(sym))
 check('niente font di tema', b'asciiTheme' not in z.read('word/styles.xml') + z.read('word/document.xml'))
 dd = sty.find('.//w:docDefaults', ns)
 check('default Arial 11pt #1A1A1A', attr(dd, './/w:rFonts', 'ascii') == 'Arial' and attr(dd, './/w:sz') == '22' and attr(dd, './/w:color') == '1A1A1A')

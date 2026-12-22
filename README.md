@@ -56,7 +56,7 @@ samples/completo.md     documento di prova con tutti gli elementi
 | Elemento | Specifica |
 |---|---|
 | Pagina | A4, margini 2,5 cm |
-| Font | Arial ovunque |
+| Font | Arial ovunque (unica eccezione: i simboli ☐ ☑ delle task list) |
 | Testo | 11 pt, `#1A1A1A`, interlinea 1,15, 6 pt dopo il paragrafo, allineato a sinistra |
 | H1 | 22 pt grassetto `#111111`, 18 pt prima / 8 pt dopo, linea grigia sotto |
 | H2 | 16 pt grassetto `#1F3864`, 16 pt prima / 6 pt dopo |
@@ -204,6 +204,6 @@ Se la porta è esposta oltre il proxy, limita l'accesso con un firewall: `HOST` 
 ## Limiti noti
 
 - Tabelle con moltissime colonne risultano molto strette in A4.
-- Le checkbox delle task list diventano `[ ]` / `[x]` (Arial non ha i simboli ☐ ☑).
+- Le checkbox delle task list (☐ ☑) usano il font Segoe UI Symbol: è l'unica eccezione ad Arial, perché Arial non ha quei simboli. Su Mac e Linux il programma ripiega su un font simile.
 - Dopo una tabella a fine documento Word richiede un paragrafo: ne viene inserito uno alto 1 pt.
 - Il DOCX è stato verificato con LibreOffice e con il controllo automatico sugli XML; l'impaginazione in Word può differire leggermente.

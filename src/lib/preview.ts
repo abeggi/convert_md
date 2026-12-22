@@ -39,8 +39,12 @@ purifier.addHook('afterSanitizeAttributes', (node) => {
     }
   }
   if (node.tagName === 'INPUT') {
-    node.setAttribute('disabled', '')
-    node.setAttribute('type', 'checkbox')
+    // Checkbox delle task list: simboli ☐ ☑ come nel Word (niente controlli interattivi).
+    const checked = node.hasAttribute('checked')
+    const span = node.ownerDocument.createElement('span')
+    span.className = checked ? 'task-box checked' : 'task-box'
+    span.textContent = checked ? '\u2611' : '\u2610'
+    node.replaceWith(span)
   }
 })
 

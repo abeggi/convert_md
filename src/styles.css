@@ -179,8 +179,9 @@ button { font-family: inherit; color: inherit; }
 .sheet ol { list-style: decimal; }
 .sheet ol ol { list-style: lower-alpha; }
 .sheet ol ol ol { list-style: lower-roman; }
-.sheet li.task-list-item { list-style: none; margin-left: -18pt; }
-.sheet li.task-list-item input { margin-right: 6pt; }
+.sheet li.task-list-item { list-style: none; }
+.sheet .task-box { font: 12pt 'Segoe UI Symbol', 'DejaVu Sans', 'Apple Symbols', sans-serif; color: #404040; margin-right: 3pt; }
+.sheet .task-box.checked { color: #2e5496; }
 .sheet blockquote { margin: 0 0 6pt; padding: 0 0 0 10pt; border-left: 2.25pt solid #2e5496; font-style: italic; color: #404040; }
 .sheet blockquote p:last-child { margin-bottom: 6pt; }
 .sheet code { font: 10pt Arial, 'Liberation Sans', Helvetica, sans-serif; background: #f2f2f2; }

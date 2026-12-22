@@ -11,6 +11,7 @@ import {
   PageNumber,
   Paragraph,
   ShadingType,
+  Tab,
   Table,
   TableCell,
   TableLayoutType,
@@ -43,6 +44,7 @@ import { isEmbeddedImage, safeLinkUrl } from './security'
 /* ───────────── Specifica del documento ───────────── */
 
 const FONT = 'Arial'
+const SYMBOL_FONT = 'Segoe UI Symbol' // solo per le checkbox delle task list
 const PT = (pt: number) => Math.round(pt * 2) // half-points
 const TW = (pt: number) => Math.round(pt * 20) // twips
 
@@ -289,6 +291,22 @@ function listBlock(list: List, ctx: Ctx, st: State): Block[] {
   return out
 }
 
+/** Checkbox delle task list: è l'unico testo del documento che non usa Arial (Arial non ha ☐ ☑). */
+function checkbox(checked: boolean, ctx: Ctx): TextRun[] {
+  return [
+    new TextRun({
+      ...ctx.run,
+      text: checked ? '\u2611' : '\u2610',
+      font: SYMBOL_FONT,
+      size: PT(12),
+      bold: false,
+      italics: false,
+      color: checked ? C.h3 : C.h4,
+    }),
+    new TextRun({ ...ctx.run, children: [new Tab()] }),
+  ]
+}
+
 function listItem(
   item: ListItem,
   reference: string,
@@ -299,7 +317,7 @@ function listItem(
 ): Block[] {
   const out: Block[] = []
   const inner: Ctx = { ...ctx, listDepth: ctx.listDepth + 1 }
-  const task = item.checked === true ? '[x] ' : item.checked === false ? '[ ] ' : ''
+  const task = item.checked === true || item.checked === false ? item.checked : null
   let first = true
   item.children.forEach((child, i) => {
     const isLastChild = i === item.children.length - 1
@@ -307,13 +325,18 @@ function listItem(
       const kids = child.type === 'paragraph' ? child.children : child.children
       const runs = inline(kids, ctx, st)
       if (first) {
-        if (task) runs.unshift(new TextRun({ ...ctx.run, text: task }))
+        if (task !== null) runs.unshift(...checkbox(task, ctx))
+        // le task list non hanno il punto elenco: la checkbox ne fa le veci
+        const marker =
+          task !== null
+            ? { indent: levelIndent(level) }
+            : { numbering: { reference, level } }
         out.push(
           new Paragraph(
             applyQuote(
               {
                 style: 'ListParagraph',
-                numbering: { reference, level },
+                ...marker,
                 spacing: { after: endsList && isLastChild ? 120 : 40 },
                 children: runs,
               },

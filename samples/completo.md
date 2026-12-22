@@ -22,6 +22,13 @@ Un paragrafo normale con testo abbastanza lungo da andare a capo su più righe, 
    2. Sottopasso due
 3. Terza fase
 
+### Attività da fare
+
+- [x] Raccolta dei requisiti
+- [ ] Revisione del documento
+  - [x] Controllo dei titoli
+  - [ ] Controllo delle tabelle
+
 #### Titolo di quarto livello
 
 ##### Titolo di quinto livello
